@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Gym Rewards</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: #111827;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.container {
+    background: #1f2937;
+    width: 90%;
+    max-width: 450px;
+    padding: 30px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 10px 30px black;
+}
+
+h1 {
+    margin-bottom: 20px;
+}
+
+.points {
+    font-size: 70px;
+    color: #4ade80;
+    font-weight: bold;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 25px;
+    background: #374151;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 20px 0;
+}
+
+.progress {
+    height: 100%;
+    width: 0%;
+    background: #22c55e;
+    transition: 0.3s;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 12px;
+    background: #22c55e;
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #16a34a;
+}
+
+.reset {
+    background: #ef4444;
+}
+
+.stats {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 25px;
+}
+
+.reward-box {
+    background: #111827;
+    margin-top: 25px;
+    padding: 15px;
+    border-radius: 12px;
+}
+
+.popup {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.8);
+    justify-content: center;
+    align-items: center;
+}
+
+.popup-content {
+    background:white;
+    color:black;
+    padding:30px;
+    border-radius:20px;
+    text-align:center;
+    width:90%;
+    max-width:400px;
+}
+</style>
+
+</head>
+
+
+<body>
+
+<div class="container">
+
+<h1>🏋 Gym Rewards</h1>
+
+<div class="points" id="points">0</div>
+
+<p>Points</p>
+
+
+<div class="progress-bar">
+    <div class="progress" id="progress"></div>
+</div>
+
+
+<p id="message">
+70 points until your sports card reward
+</p>
+
+
+<button onclick="addGym()">
+✅ I Went To The Gym
+</button>
+
+
+<div class="stats">
+
+<div>
+<h2 id="sessions">0</h2>
+<p>Gym Sessions</p>
+</div>
+
+
+<div>
+<h2 id="rewards">0</h2>
+<p>Rewards</p>
+</div>
+
+</div>
+
+
+<div class="reward-box">
+
+<h3>🏆 Reward History</h3>
+
+<p id="history">
+No rewards yet
+</p>
+
+</div>
+
+
+<button class="reset" onclick="resetApp()">
+Reset
+</button>
+
+
+</div>
+
+
+
+<div class="popup" id="popup">
+
+<div class="popup-content">
+
+<h1>🎉 Congratulations!</h1>
+
+<p>
+You earned enough points to buy a sports card up to <b>$30</b>!
+</p>
+
+<button onclick="closePopup()">
+Awesome!
+</button>
+
+</div>
+
+</div>
+
+
+
+<script>
+
+let points = Number(localStorage.getItem("points")) || 0;
+
+let sessions = Number(localStorage.getItem("sessions")) || 0;
+
+let rewards = Number(localStorage.getItem("rewards")) || 0;
+
+let history = JSON.parse(localStorage.getItem("history")) || [];
+
+
+
+function save(){
+
+localStorage.setItem("points", points);
+
+localStorage.setItem("sessions", sessions);
+
+localStorage.setItem("rewards", rewards);
+
+localStorage.setItem("history", JSON.stringify(history));
+
+}
+
+
+
+function update(){
+
+document.getElementById("points").innerText = points;
+
+document.getElementById("sessions").innerText = sessions;
+
+document.getElementById("rewards").innerText = rewards;
+
+
+
+let progress = points % 70;
+
+document.getElementById("progress").style.width =
+(progress / 70 * 100) + "%";
+
+
+
+let remaining = 70 - progress;
+
+
+if(remaining === 70){
+
+remaining = 0;
+
+}
+
+
+document.getElementById("message").innerText =
+remaining === 0
+? "Reward ready!"
+: remaining + " points until your sports card reward";
+
+
+
+if(history.length > 0){
+
+document.getElementById("history").innerHTML =
+history.join("<br>");
+
+}
+
+else{
+
+document.getElementById("history").innerHTML =
+"No rewards yet";
+
+}
+
+
+
+save();
+
+}
+
+
+
+function addGym(){
+
+points += 10;
+
+sessions++;
+
+
+
+if(points >= (rewards + 1) * 70){
+
+rewards++;
+
+
+history.unshift(
+"🏆 Reward #" + rewards +
+" earned on " +
+new Date().toLocaleDateString()
+);
+
+
+document.getElementById("popup").style.display="flex";
+
+}
+
+
+update();
+
+}
+
+
+
+function closePopup(){
+
+document.getElementById("popup").style.display="none";
+
+}
+
+
+
+function resetApp(){
+
+if(confirm("Are you sure you want to reset?")){
+
+
+points = 0;
+
+sessions = 0;
+
+rewards = 0;
+
+history = [];
+
+
+update();
+
+}
+
+}
+
+
+
+update();
+
+
+</script>
+
+
+</body>
+</html>
